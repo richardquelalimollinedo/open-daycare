@@ -1,6 +1,6 @@
 # SPEC 01 — Home feed visual idéntico a la referencia
 
-> **Status:** Draft
+> **Status:** Aprobado
 > **Depends on:** Ninguna
 > **Date:** 2026-11-28
 > **Objective:** Replicar visualmente en `/` la pantalla `referencias/pantallas/feed.dc.html` usando clases de Tailwind, contenido estático y sin autenticación ni base de datos.
