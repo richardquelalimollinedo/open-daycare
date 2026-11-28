@@ -45,3 +45,6 @@ Before the final response, run one reporting pass. If candidates remain, from th
 ## Spec Driven Development - Skills
 - /spec usaremos esta habilidad para crear las especificaciones
 - /spec-impl Usaremos esta skill para hacer las implementaciones
+
+## Reglas de codigo
+- usar codigo limpio, nombres, funciones,variables , etc en ingles
