@@ -28,5 +28,20 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+## Repo notes
+
+- npm (`package-lock.json`) is the checked-in package manager. Scripts: `npm run dev`, `npm run build`, `npm run lint`. No test/typecheck script and no CI workflow; `npm run build` already runs TypeScript and is green.
+- `referencias/` holds committed design-reference HTML/screenshots, not app code. `npm run lint` fails at baseline on `referencias/pantallas/support.js` (2 ESLint errors); don't "fix" it as part of app work — use `npx eslint app` for app-only linting. `npx tsc --noEmit` passes.
+- Single App Router app: `app/layout.tsx` and `app/page.tsx` are the only routes; files in `public/` are served from `/`. The `@/*` alias resolves to the repo root, not `src/`.
+- Tailwind v4 is imported in `app/globals.css` and compiled by the `@tailwindcss/turbopack` loader declared in `next.config.ts`; there is no PostCSS config to edit.
+- `next.config.ts` enables `cacheComponents` + `partialPrefetching`: data is dynamic by default (PPR shell, `use cache`/`cacheTag`), and route `runtime` segment config is unsupported. Use the version-pinned guides in `node_modules/next/dist/docs/` before changing caching, prefetching, or config.
+- Skills in `.agents/skills/` (pinned by `skills-lock.json`): use `/spec` to design a large feature into `specs/NN-slug.md`; `/spec-impl` only runs on a spec the user marks Approved and creates branch `spec-NN-slug`.
+
 ## MCP's
-- Playwright screenshots y cualquier cosa relacionada a playwright tiene que estar en la carpeta .playwright-mcp
+
+- Playwright screenshots y cualquier cosa relacionada a Playwright tiene que estar en la carpeta `.playwright-mcp/` (gitignored). El server se registra en `opencode.json` (`npx -y @playwright/mcp@latest`); es para revisión visual, no un suite de tests.
+- Context7 se usa para documentación actualizada de frameworks; para Next.js en este repo prefiera la documentación fijada en `node_modules/next/dist/docs/` (16.4.6).
+
+## Spec Driven Development - Skills
+- /spec usaremos esta habilidad para crear las especificaciones
+- /spec-impl Usaremos esta skill para hacer las implementaciones
