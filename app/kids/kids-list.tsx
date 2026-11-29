@@ -32,7 +32,7 @@ export default function KidsList() {
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Buscar niño…"
           aria-label="Buscar niño"
-          className="flex-1 border-none bg-transparent text-[15px] text-[#3F362E] outline-none placeholder:text-[#B6A99B]"
+          className="flex-1 border-none bg-transparent px-[2px] py-[1px] text-[15px] text-[#3F362E] outline-none placeholder:text-[#B6A99B]"
         />
       </div>
 
@@ -58,7 +58,7 @@ export default function KidsList() {
             >
               <div
                 style={{ backgroundColor: kid.avatarBg, color: kid.avatarColor }}
-                className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full font-['Fredoka'] text-[19px] font-semibold"
+                className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[50%] font-['Fredoka'] text-[19px] font-semibold"
               >
                 {kid.initials}
               </div>

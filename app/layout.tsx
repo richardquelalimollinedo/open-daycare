@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OpenDayCare · Feed",
+  title: "OpenDayCare",
   description:
     "Momentos, logros y avisos de Sala Soles para las familias de OpenDayCare.",
 };

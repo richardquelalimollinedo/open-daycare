@@ -66,7 +66,7 @@ async function KidProfile({ params }: { params: ProfileParams }) {
               backgroundColor: kidProfile.avatarBg,
               color: kidProfile.avatarColor,
             }}
-            className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full font-['Fredoka'] text-[34px] font-semibold"
+            className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-[50%] font-['Fredoka'] text-[34px] font-semibold"
           >
             {kidProfile.initials}
           </div>
@@ -169,7 +169,7 @@ async function KidProfile({ params }: { params: ProfileParams }) {
                     backgroundColor: parent.avatarBg,
                     color: parent.avatarColor,
                   }}
-                  className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full font-['Fredoka'] text-[16px] font-semibold"
+                  className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[50%] font-['Fredoka'] text-[16px] font-semibold"
                 >
                   {parent.initials}
                 </div>
@@ -194,7 +194,7 @@ async function KidProfile({ params }: { params: ProfileParams }) {
             ))}
 
             <a href="#" className="flex items-center gap-[12px] pt-[8px]">
-              <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#D8CBBA] text-[#B0A290]">
+              <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[50%] border-[1.5px] border-dashed border-[#D8CBBA] text-[#B0A290]">
                 <svg
                   width="18"
                   height="18"
