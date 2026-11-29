@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "OpenDayCare · Activar cuenta",
@@ -8,7 +9,7 @@ export default function ActivationPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#FBF4EC] p-[40px]">
       <div className="w-full max-w-[440px]">
-        <div className="mb-[22px] flex h-[58px] w-[58px] items-center justify-center rounded-[18px] bg-[linear-gradient(155deg,#F8C3A8,#F2937A)] shadow-[0_12px_26px_-10px_rgba(238,129,100,.65)]">
+        <div className="mb-[22px] flex h-[58px] w-[58px] items-center justify-center rounded-[18px] bg-[linear-gradient(155deg,#F8C3A8,#F2937A)] [box-shadow:0_12px_26px_-10px_rgba(238,129,100,.65)]">
           <svg
             width="30"
             height="30"
@@ -93,21 +94,21 @@ export default function ActivationPage() {
           </span>
         </div>
 
-        <a
+        <Link
           href="/"
-          className="block w-full rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] p-[15px] text-center text-[16px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,.7)]"
+          className="block w-full rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] p-[15px] text-center text-[16px] font-extrabold text-white [box-shadow:0_10px_22px_-8px_rgba(238,129,100,.7)]"
         >
           Activar mi cuenta
-        </a>
+        </Link>
 
         <p className="mb-0 mt-[22px] text-center text-[14.5px] text-[#94887B]">
           ¿Ya tenés cuenta?{" "}
-          <a
+          <Link
             href="/auth/login"
             className="font-extrabold text-[#C5503A]"
           >
             Iniciar sesión
-          </a>
+          </Link>
         </p>
       </div>
     </div>

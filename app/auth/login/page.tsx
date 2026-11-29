@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "OpenDayCare · Iniciar sesión",
@@ -34,7 +35,7 @@ export default function LoginPage() {
           </div>
 
           <div className="relative">
-            <h1 className="m-0 font-['Fredoka'] text-[42px] font-semibold leading-[1.12]">
+            <h1 className="m-0 mb-[18px] font-['Fredoka'] text-[42px] font-semibold leading-[1.12]">
               El día de cada niño,
               <br />
               compartido con su familia.
@@ -82,21 +83,21 @@ export default function LoginPage() {
               </a>
             </div>
 
-            <a
+            <Link
               href="/"
-              className="block w-full rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] p-[15px] text-center text-[16px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,.7)]"
+              className="block w-full rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] p-[15px] text-center text-[16px] font-extrabold text-white [box-shadow:0_10px_22px_-8px_rgba(238,129,100,.7)]"
             >
               Iniciar sesión
-            </a>
+            </Link>
 
             <p className="mb-0 mt-[24px] text-center text-[14.5px] text-[#94887B]">
               ¿Te invitó la guardería?{" "}
-              <a
+              <Link
                 href="/auth/activar-cuenta"
                 className="font-extrabold text-[#C5503A]"
               >
                 Activá tu cuenta
-              </a>
+              </Link>
             </p>
           </div>
         </div>
