@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { kidProfile, profileSlug } from "@/app/kids/data";
 import Sidebar from "@/components/sidebar";
 
@@ -9,13 +8,21 @@ export const metadata: Metadata = {
   title: "OpenDayCare · Mateo Fernández",
 };
 
+export const instant = false;
+
 export function generateStaticParams() {
   return [{ id: profileSlug }];
 }
 
-type ProfileParams = PageProps<"/kids/[id]">["params"];
+export default async function KidProfilePage({
+  params,
+}: PageProps<"/kids/[id]">) {
+  const { id } = await params;
 
-export default function KidProfilePage({ params }: PageProps<"/kids/[id]">) {
+  if (id !== profileSlug) {
+    notFound();
+  }
+
   return (
     <div className="flex min-h-[100vh] bg-[#F6ECDF]">
       <Sidebar />
@@ -41,22 +48,14 @@ export default function KidProfilePage({ params }: PageProps<"/kids/[id]">) {
             Volver a Niños
           </Link>
 
-          <Suspense fallback={null}>
-            <KidProfile params={params} />
-          </Suspense>
+          <KidProfile />
         </div>
       </main>
     </div>
   );
 }
 
-async function KidProfile({ params }: { params: ProfileParams }) {
-  const { id } = await params;
-
-  if (id !== profileSlug) {
-    notFound();
-  }
-
+function KidProfile() {
   return (
     <div className="flex flex-wrap items-start gap-[26px]">
       <div className="flex min-w-[300px] flex-1 flex-col gap-[18px]">

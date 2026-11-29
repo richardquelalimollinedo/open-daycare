@@ -1,6 +1,6 @@
 # SPEC 02 — Listado de niños y perfil estático en `/kids`
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-11-29
 > **Objective:** Replicar visualmente `referencias/pantallas/ninos.dc.html` en `/kids` y `referencias/pantallas/perfil-nino.dc.html` en `/kids/[id]` con datos estáticos, búsqueda local y sin backend.
@@ -89,21 +89,21 @@ Perfil de Mateo: `3 años · Sala Soles`, `Alergia al maní. Evitar frutos secos
 
 ## Acceptance criteria
 
-- [ ] `npm run build` compila sin errores.
-- [ ] `npx eslint app components` y `npx tsc --noEmit` pasan.
-- [ ] `/kids` renderiza a 1440x900 con el mismo fondo, tipografías, espaciados y textos que `ninos.dc.html`.
-- [ ] `/kids/mateo-fernandez` renderiza a 1440x900 con los mismos estilos y textos que `perfil-nino.dc.html`.
-- [ ] Las 8 tarjetas están presentes con sus colores de avatar, edades, cantidad de padres y badges `MANÍ`, `VINCULAR` y `LACTOSA`.
-- [ ] Escribir «Sof» en el buscador deja únicamente a Sofía Méndez; escribir texto sin coincidencias muestra «Sin resultados».
-- [ ] Hacer clic en cualquier tarjeta navega a `/kids/mateo-fernandez`.
-- [ ] `/kids/sofia-mendez` y cualquier otro id devuelven 404.
-- [ ] El sidebar muestra Niños activo en `/kids` y en `/kids/mateo-fernandez`, y Feed activo en `/`.
-- [ ] En `/` y en las rutas nuevas, «Volver a Niños» lleva a `/kids`.
-- [ ] Los títulos de las tres rutas son los definidos en la sección Scope.
-- [ ] El grid sigue siendo de 2 columnas y el padding de 40px a 390x844, sin breakpoints nuevos.
-- [ ] El drawer hamburguesa de SPEC 01 sigue funcionando en las dos rutas nuevas.
-- [ ] «Agregar niño», «Editar», «Resumen del día», «Vincular otro padre» y los items inertes del sidebar usan `href="#"`.
-- [ ] Todos los identificadores nuevos están en inglés y todo el texto visible en español.
+- [x] `npm run build` compila sin errores.
+- [x] `npx eslint app components` y `npx tsc --noEmit` pasan.
+- [x] `/kids` renderiza a 1440x900 con el mismo fondo, tipografías, espaciados y textos que `ninos.dc.html`.
+- [x] `/kids/mateo-fernandez` renderiza a 1440x900 con los mismos estilos y textos que `perfil-nino.dc.html`.
+- [x] Las 8 tarjetas están presentes con sus colores de avatar, edades, cantidad de padres y badges `MANÍ`, `VINCULAR` y `LACTOSA`.
+- [x] Escribir «Sof» en el buscador deja únicamente a Sofía Méndez; escribir texto sin coincidencias muestra «Sin resultados».
+- [x] Hacer clic en cualquier tarjeta navega a `/kids/mateo-fernandez`.
+- [x] `/kids/sofia-mendez` y cualquier otro id devuelven 404.
+- [x] El sidebar muestra Niños activo en `/kids` y en `/kids/mateo-fernandez`, y Feed activo en `/`.
+- [x] En `/` y en las rutas nuevas, «Volver a Niños» lleva a `/kids`.
+- [x] Los títulos de las tres rutas son los definidos en la sección Scope.
+- [x] El grid sigue siendo de 2 columnas y el padding de 40px a 390x844, sin breakpoints nuevos.
+- [x] El drawer hamburguesa de SPEC 01 sigue funcionando en las dos rutas nuevas.
+- [x] «Agregar niño», «Editar», «Resumen del día», «Vincular otro padre» y los items inertes del sidebar usan `href="#"`.
+- [x] Todos los identificadores nuevos están en inglés y todo el texto visible en español.
 
 ## Decisions
 
@@ -136,3 +136,46 @@ Perfil de Mateo: `3 años · Sala Soles`, `Alergia al maní. Evitar frutos secos
 - Dependencias nuevas ni modificaciones en `referencias/`.
 
 Cada uno de esos puntos, si se implementa, va en su propia spec.
+
+## Verification report
+
+**Fecha:** 2026-11-29  
+**Rama:** `spec-02-kids-profile`  
+**Estado del spec:** no modificado (`Aprobado`).
+
+### Comandos
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run build` | OK. Compila con Turbopack; `○ /kids/mateo-fernandez` prerenderizado y `◐ /kids/[id]` como Partial Prerender. Tras la corrección del 404 también aparece `ƒ Proxy (Middleware)`. |
+| `npx eslint app components` | 0 errores; 1 warning preexistente en `app/layout.tsx` (`@next/next/no-page-custom-font`). |
+| `npx eslint proxy.ts app components` | 0 errores; el mismo warning preexistente. |
+| `npx tsc --noEmit` | OK. |
+
+### Evidencia visual (1440x900)
+
+Servidor de producción en `http://localhost:3101` y servidor estático temporal en `http://localhost:3200` sirviendo `referencias/pantallas`. Se esperó `document.fonts.ready` antes de cada captura.
+
+- `/kids` vs `ninos.dc.html`: 72/72 nodos, 31/31 textos, 0 diferencias de geometría, fuentes, colores, paddings, márgenes, bordes, radios y sombras. Capturas: `.playwright-mcp/spec-02/final-reference-kids-1440x900.png` y `.playwright-mcp/spec-02/final-kids-1440x900.png`. Volcados: `final-kids-reference.json`, `final-kids-app.json`, `final-kids-text-reference.json`, `final-kids-text-app.json`.
+- `/kids/mateo-fernandez` vs `perfil-nino.dc.html`: 56/56 nodos, 22/22 textos, 0 diferencias. Capturas: `.playwright-mcp/spec-02/final-reference-profile-1440x900.png` y `.playwright-mcp/spec-02/final-profile-1440x900.png`. Volcados: `final-profile-reference.json`, `final-profile-app.json`, `final-profile-text-reference.json`, `final-profile-text-app.json`.
+- Los `href` son una diferencia intencional respecto a las referencias, según el apartado Risks.
+
+### Evidencia funcional
+
+- 8 tarjetas con los textos, edades, padres y badges `MANÍ`, `VINCULAR` y `LACTOSA`; todas con `href="/kids/mateo-fernandez"`. Volcado: `.playwright-mcp/spec-02/final-verify-kids-cards.json`.
+- «Sof» → única tarjeta «Sofía Méndez 2 años · 1 padre vinculado»; «zzz» → 0 tarjetas y «Sin resultados».
+- Clic en tarjeta → `/kids/mateo-fernandez`.
+- Estados HTTP en producción: `/kids/mateo-fernandez` 200; `/kids/sofia-mendez` 404; `/kids/otro-id` 404. La respuesta 404 muestra `robots=noindex` y el UI not-found del framework.
+- Sidebar: Feed activo en `/`; Niños activo en `/kids` y en `/kids/mateo-fernandez`. Avisos y Mi cuenta siguen con `href="#"`.
+- Títulos: `OpenDayCare · Feed`, `OpenDayCare · Niños` y `OpenDayCare · Mateo Fernández`.
+- «Volver a Niños» → `/kids` en la ruta de detalle (es el único lugar donde existe ese enlace).
+- A 390x844: grid de 2 columnas, padding de 40px, 8 tarjetas y sin overflow horizontal. Drawer hamburguesa abre en `/kids` y en el detalle, con Niños activo. Capturas: `final-kids-390x844.png`, `final-kids-390x844-drawer.png`, `final-profile-390x844.png` y `final-profile-390x844-drawer.png`.
+- Enlaces inertes: «Agregar niño», «Editar», «Resumen del día» y «Vincular otro padre» usan `href="#"`.
+
+### Corrección aplicada durante la verificación
+
+- `app/kids/[id]/page.tsx`: se añadió `export const instant = false` y se movió `await params` + `notFound()` al nivel superior de la página, eliminando el `<Suspense>`. Con `cacheComponents` + `partialPrefetching`, el `<Suspense>` original hacía que un id desconocido streameara el not-found con status 200. La guía fijada permite `instant = false` para bloquear la validación de navegación instantánea y el build sigue prerenderizando el slug real.
+- `proxy.ts` (nuevo): comprueba `/kids/[id]` antes del render y reescribe los ids distintos de `profileSlug` a `/_not-found` con status 404. Esto es necesario porque, según `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/loading.md`, con Cache Components una comprobación en tiempo de petición dentro de la página ocurre después del shell y conserva el status 200 en producción. `notFound()` permanece en la página para el UI y la decisión del spec se mantiene; el Proxy solo garantiza el código HTTP.
+- El texto por defecto del 404 (`404 This page could not be found.`) proviene del framework, no del código de la app; personalizarlo queda fuera del alcance de este spec.
+
+No se hicieron commits durante esta verificación.
