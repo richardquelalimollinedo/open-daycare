@@ -1,6 +1,6 @@
 # SPEC 02 — Listado de niños y perfil estático en `/kids`
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** SPEC 01
 > **Date:** 2026-11-29
 > **Objective:** Replicar visualmente `referencias/pantallas/ninos.dc.html` en `/kids` y `referencias/pantallas/perfil-nino.dc.html` en `/kids/[id]` con datos estáticos, búsqueda local y sin backend.
