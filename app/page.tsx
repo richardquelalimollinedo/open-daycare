@@ -67,7 +67,7 @@ export default function Home() {
                     14:20 · publicado por vos
                   </div>
                 </div>
-                <div className="flex items-center gap-[7px] rounded-full bg-[#CFEBD8] px-[12px] py-[6px]">
+                <div className="flex items-center gap-[7px] rounded-[999px] bg-[#CFEBD8] px-[12px] py-[6px]">
                   <span className="h-[8px] w-[8px] rounded-full bg-[#3E9B6C]" />
                   <span className="text-[12px] font-extrabold tracking-[0.5px] text-[#3E9B6C]">
                     LOGRO
@@ -135,7 +135,7 @@ export default function Home() {
                     09:40 · publicado por vos
                   </div>
                 </div>
-                <div className="flex items-center gap-[7px] rounded-full bg-[#C7E7F1] px-[12px] py-[6px]">
+                <div className="flex items-center gap-[7px] rounded-[999px] bg-[#C7E7F1] px-[12px] py-[6px]">
                   <span className="h-[8px] w-[8px] rounded-full bg-[#2E89A6]" />
                   <span className="text-[12px] font-extrabold tracking-[0.5px] text-[#2E89A6]">
                     ACTIVIDAD
@@ -236,7 +236,7 @@ export default function Home() {
                     07:50 · publicado por vos
                   </div>
                 </div>
-                <div className="flex items-center gap-[7px] rounded-full bg-[#CCD8F4] px-[12px] py-[6px]">
+                <div className="flex items-center gap-[7px] rounded-[999px] bg-[#CCD8F4] px-[12px] py-[6px]">
                   <span className="h-[8px] w-[8px] rounded-full bg-[#4E72C8]" />
                   <span className="text-[12px] font-extrabold tracking-[0.5px] text-[#4E72C8]">
                     ANUNCIO

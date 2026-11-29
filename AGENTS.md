@@ -45,6 +45,12 @@ Before the final response, run one reporting pass. If candidates remain, from th
 ## Spec Driven Development - Skills
 - /spec usaremos esta habilidad para crear las especificaciones
 - /spec-impl Usaremos esta skill para hacer las implementaciones
+- Flujo completo: `/spec` → el humano marca el spec como `Approved` → `/spec-impl` → `@spec-verifier`
+
+## Spec Verification - Agent
+- `spec-verifier` vive en `.opencode/agents/spec-verifier.md` (`mode: all`, `steps: 100`). Verifica cada criterio de aceptación con evidencia real (build, lint, typecheck, Context7 y Playwright), corrige el código dentro del alcance del spec y actualiza los checks y el bloque `## Verification report` del spec.
+- Se invoca con `@spec-verifier` en el prompt (o seleccionándolo como agente) indicando el spec por ruta (`specs/01-feed-home.md`), número (`01`) o slug (`feed-home`). Sin argumento, lista `specs/` y pregunta cuál verificar.
+- No cambia `**Status:**`, no hace commit/push y no toca `referencias/`, `node_modules/`, `.git/`, `.next/`, `.env*` ni dependencias. Las capturas van en `.playwright-mcp/spec-NN/`.
 
 ## Reglas de codigo
 - usar codigo limpio, nombres, funciones,variables , etc en ingles

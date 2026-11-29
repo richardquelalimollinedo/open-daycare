@@ -1,6 +1,6 @@
 # SPEC 01 — Home feed visual idéntico a la referencia
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** Ninguna
 > **Date:** 2026-11-28
 > **Objective:** Replicar visualmente en `/` la pantalla `referencias/pantallas/feed.dc.html` usando clases de Tailwind, contenido estático y sin autenticación ni base de datos.
@@ -53,20 +53,35 @@ Contenido fijo tomado de la referencia:
 
 ## Acceptance criteria
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx eslint app` no reporta errores.
-- [ ] A 1440x900, la captura en `.playwright-mcp/` muestra el mismo fondo, tipografías, espaciados, colores y textos que `referencias/pantallas/feed.dc.html`.
-- [ ] El sidebar mide 248px, tiene fondo `#FFFDF9`, borde derecho `#ECE0D0`, `position: sticky`, `top: 0` y `height: 100vh`.
-- [ ] El área principal tiene `max-width: 760px`, padding `34px 40px 80px` y scroll propio con `height: 100vh`.
-- [ ] Fredoka (400/500/600/700) y Nunito (400/500/600/700/800 e itálica 400) se solicitan desde los `<link>` exactos de la referencia.
-- [ ] Aparecen los tres posts con sus badges `LOGRO`, `ACTIVIDAD` y `ANUNCIO`, y contadores `3/1`, `5/2` y `8/0`.
-- [ ] El bloque de foto del segundo post conserva el borde dashed, fondo `#F4ECE1`, altura 200px y el texto `Foto · pintando con témperas`.
-- [ ] El fondo es `#F6ECDF` y la fuente del body es Nunito incluso si el sistema está en modo oscuro.
-- [ ] Todos los `<a>` tienen `href="#"` y ninguno navega a otra ruta ni devuelve 404.
-- [ ] A 390x844 el sidebar no ocupa el layout, existe un botón hamburguesa y al pulsarlo se abre un drawer con el mismo contenido y estilos.
-- [ ] Todos los identificadores nuevos (componentes, variables, funciones, tipos y archivos) están en inglés y siguen las reglas de código limpio de `AGENTS.md`.
-- [ ] Todo el texto renderizado sigue en español y coincide con la referencia; no hay cadenas visibles en inglés.
-- [ ] No existen rutas nuevas, dependencias nuevas ni cambios en `referencias/`.
+- [x] `npm run build` termina sin errores.
+- [x] `npx eslint app` no reporta errores.
+- [x] A 1440x900, la captura en `.playwright-mcp/` muestra el mismo fondo, tipografías, espaciados, colores y textos que `referencias/pantallas/feed.dc.html`.
+- [x] El sidebar mide 248px, tiene fondo `#FFFDF9`, borde derecho `#ECE0D0`, `position: sticky`, `top: 0` y `height: 100vh`.
+- [x] El área principal tiene `max-width: 760px`, padding `34px 40px 80px` y scroll propio con `height: 100vh`.
+- [x] Fredoka (400/500/600/700) y Nunito (400/500/600/700/800 e itálica 400) se solicitan desde los `<link>` exactos de la referencia.
+- [x] Aparecen los tres posts con sus badges `LOGRO`, `ACTIVIDAD` y `ANUNCIO`, y contadores `3/1`, `5/2` y `8/0`.
+- [x] El bloque de foto del segundo post conserva el borde dashed, fondo `#F4ECE1`, altura 200px y el texto `Foto · pintando con témperas`.
+- [x] El fondo es `#F6ECDF` y la fuente del body es Nunito incluso si el sistema está en modo oscuro.
+- [x] Todos los `<a>` tienen `href="#"` y ninguno navega a otra ruta ni devuelve 404.
+- [x] A 390x844 el sidebar no ocupa el layout, existe un botón hamburguesa y al pulsarlo se abre un drawer con el mismo contenido y estilos.
+- [x] Todos los identificadores nuevos (componentes, variables, funciones, tipos y archivos) están en inglés y siguen las reglas de código limpio de `AGENTS.md`.
+- [x] Todo el texto renderizado sigue en español y coincide con la referencia; no hay cadenas visibles en inglés.
+- [x] No existen rutas nuevas, dependencias nuevas ni cambios en `referencias/`.
+
+### Verification evidence (2026-11-28)
+
+- `npm run build`: compila y prerenderiza `/` sin errores (Next.js 16.4.6).
+- `npx eslint app components`: 0 errores. Queda 1 warning `@next/next/no-page-custom-font` en `app/layout.tsx`, esperado porque la spec exige los `<link>` de Google Fonts en el layout.
+- `npx tsc --noEmit`: sin errores.
+- Comparación DOM app vs. `referencias/pantallas/feed.dc.html` servida en limpio, 1440x900: 123 elementos, 0 diferencias en rectángulos (tolerancia 0.6px), texto, familia/tamaño/peso/line-height, color, fondo, padding, margen, borde, radio y sombra. Captura: `.playwright-mcp/feed-1440x900.png`.
+- Sidebar: 248px, `#FFFDF9`, borde `1px #ECE0D0`, `position: sticky`, `top: 0`, 900px (100vh) a 1440x900.
+- Main: contenedor interno de 760px con padding `34px 40px 80px`; `main` 100vh con `overflow-y: auto` (scrollHeight 1242 vs clientHeight 900).
+- Fuentes: `<link>` idéntico a la referencia; `document.fonts.ready` carga Fredoka 600 y Nunito 400/600/700/800 (la hoja solicita todos los pesos).
+- Badges `LOGRO`/`ACTIVIDAD`/`ANUNCIO` y contadores `3/1`, `5/2`, `8/0` presentes. Bloque de foto: `1.5px dashed #DBCDBA`, fondo `#F4ECE1`, alto 200px.
+- `prefers-color-scheme: dark`: body sigue en `rgb(246, 236, 223)` y Nunito.
+- 15 enlaces, todos con `href="#"`; build solo genera `/` y `/_not-found`.
+- 390x844: `aside` en `display: none`, botón hamburguesa de 44px visible, sin overflow horizontal; drawer de 248px con marca, CTA, nav y perfil. Capturas: `.playwright-mcp/feed-390x844.png` y `.playwright-mcp/feed-390x844-drawer.png`.
+- Correcciones aplicadas durante la verificación: `line-height: normal` en `body` (Tailwind preflight imponía 1.5 y desplazaba el layout 25px) y badges con `rounded-[999px]` en lugar de `rounded-full` para igualar el valor de la referencia.
 
 ## Decisions
 
