@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import KidsList from "@/app/kids/kids-list";
 import Sidebar from "@/components/sidebar";
 
 export const metadata: Metadata = {
@@ -40,6 +41,8 @@ export default function KidsPage() {
               Agregar niño
             </a>
           </div>
+
+          <KidsList />
         </div>
       </main>
     </div>
