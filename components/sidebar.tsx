@@ -1,12 +1,26 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 type SidebarContentProps = {
   onNavigate?: () => void;
 };
 
+function navLinkClass(isActive: boolean) {
+  return `flex items-center gap-[12px] rounded-[12px] px-[12px] py-[11px] text-[14.5px] ${
+    isActive
+      ? "bg-[#FBE3D8] font-extrabold text-[#D9583C]"
+      : "bg-transparent font-semibold text-[#6E6359]"
+  }`;
+}
+
 function SidebarContent({ onNavigate }: SidebarContentProps) {
+  const pathname = usePathname();
+  const isFeedActive = pathname === "/";
+  const isKidsActive = pathname === "/kids" || pathname.startsWith("/kids/");
+
   return (
     <>
       <a
@@ -58,10 +72,11 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
       </a>
 
       <nav className="flex flex-1 flex-col gap-[4px]">
-        <a
-          href="#"
+        <Link
+          href="/"
           onClick={onNavigate}
-          className="flex items-center gap-[12px] rounded-[12px] bg-[#FBE3D8] px-[12px] py-[11px] text-[14.5px] font-extrabold text-[#D9583C]"
+          aria-current={isFeedActive ? "page" : undefined}
+          className={navLinkClass(isFeedActive)}
         >
           <svg
             width="19"
@@ -76,11 +91,12 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
             <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
           </svg>
           Feed
-        </a>
-        <a
-          href="#"
+        </Link>
+        <Link
+          href="/kids"
           onClick={onNavigate}
-          className="flex items-center gap-[12px] rounded-[12px] bg-transparent px-[12px] py-[11px] text-[14.5px] font-semibold text-[#6E6359]"
+          aria-current={isKidsActive ? "page" : undefined}
+          className={navLinkClass(isKidsActive)}
         >
           <svg
             width="19"
@@ -97,7 +113,7 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
             <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 20a5 5 0 0 1 5.5-4.9" />
           </svg>
           Niños
-        </a>
+        </Link>
         <a
           href="#"
           onClick={onNavigate}

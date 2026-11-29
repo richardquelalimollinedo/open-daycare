@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import Sidebar from "@/components/sidebar";
+
+export const metadata: Metadata = {
+  title: "OpenDayCare · Feed",
+};
 
 export default function Home() {
   return (
