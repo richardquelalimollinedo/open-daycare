@@ -48,6 +48,7 @@ type NewPostModalProviderProps = {
 
 export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedKidIds, setSelectedKidIds] = useState<string[]>([]);
   const [description, setDescription] = useState(INITIAL_DESCRIPTION);
@@ -68,6 +69,8 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
 
     if (!dialog || dialog.open) return;
 
+    const activeElement = document.activeElement;
+    triggerRef.current = activeElement instanceof HTMLElement ? activeElement : null;
     setSelectedKidIds([]);
     setDescription(INITIAL_DESCRIPTION);
     dialog.showModal();
@@ -90,6 +93,27 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
     setSelectedKidIds([]);
   }
 
+  function restoreFocus() {
+    const trigger = triggerRef.current;
+
+    window.requestAnimationFrame(() => {
+      if (trigger && trigger.isConnected) {
+        trigger.focus();
+        return;
+      }
+
+      const menuButton = document.querySelector<HTMLButtonElement>(
+        'button[aria-label="Abrir menú"]',
+      );
+      menuButton?.focus();
+    });
+  }
+
+  function handleDialogClose() {
+    setIsOpen(false);
+    restoreFocus();
+  }
+
   function handleDialogClick(event: ReactMouseEvent<HTMLDialogElement>) {
     if (event.target === dialogRef.current) {
       closeNewPostModal();
@@ -101,7 +125,7 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
       {children}
       <dialog
         ref={dialogRef}
-        onClose={() => setIsOpen(false)}
+        onClose={handleDialogClose}
         onClick={handleDialogClick}
         aria-labelledby="new-post-modal-title"
         className="m-auto w-[calc(100vw_-_48px)] max-w-[580px] border-0 bg-transparent p-0 text-[#3F362E] backdrop:bg-[rgba(63,54,46,0.45)]"
