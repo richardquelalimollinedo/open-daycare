@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { useNewPostModal } from "@/components/new-post-modal";
 
 type SidebarContentProps = {
   onNavigate?: () => void;
@@ -18,8 +19,14 @@ function navLinkClass(isActive: boolean) {
 
 function SidebarContent({ onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
+  const { openNewPostModal } = useNewPostModal();
   const isFeedActive = pathname === "/";
   const isKidsActive = pathname === "/kids" || pathname.startsWith("/kids/");
+
+  function handleNewPostClick() {
+    onNavigate?.();
+    openNewPostModal();
+  }
 
   return (
     <>
@@ -51,10 +58,10 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
         </div>
       </a>
 
-      <a
-        href="#"
-        onClick={onNavigate}
-        className="mb-[18px] flex w-full items-center justify-center gap-[8px] rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] p-[12px] text-[14.5px] font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(238,129,100,.75)]"
+      <button
+        type="button"
+        onClick={handleNewPostClick}
+        className="mb-[18px] flex w-full cursor-pointer items-center justify-center gap-[8px] rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] p-[12px] text-[14.5px] font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(238,129,100,.75)]"
       >
         <svg
           width="17"
@@ -69,7 +76,7 @@ function SidebarContent({ onNavigate }: SidebarContentProps) {
           <path d="M12 5v14M5 12h14" />
         </svg>
         Nueva publicación
-      </a>
+      </button>
 
       <nav className="flex flex-1 flex-col gap-[4px]">
         <Link
