@@ -10,6 +10,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
+import { kids } from "@/app/kids/data";
 
 type NewPostModalContextValue = {
   isOpen: boolean;
@@ -48,6 +49,7 @@ type NewPostModalProviderProps = {
 export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedKidIds, setSelectedKidIds] = useState<string[]>([]);
   const [description, setDescription] = useState(INITIAL_DESCRIPTION);
 
   useEffect(() => {
@@ -66,6 +68,8 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
 
     if (!dialog || dialog.open) return;
 
+    setSelectedKidIds([]);
+    setDescription(INITIAL_DESCRIPTION);
     dialog.showModal();
     setIsOpen(true);
   }, []);
@@ -73,6 +77,18 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
   const closeNewPostModal = useCallback(() => {
     dialogRef.current?.close();
   }, []);
+
+  function toggleKid(kidId: string) {
+    setSelectedKidIds((current) =>
+      current.includes(kidId)
+        ? current.filter((selectedId) => selectedId !== kidId)
+        : [...current, kidId],
+    );
+  }
+
+  function clearSelection() {
+    setSelectedKidIds([]);
+  }
 
   function handleDialogClick(event: ReactMouseEvent<HTMLDialogElement>) {
     if (event.target === dialogRef.current) {
@@ -118,7 +134,43 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
             <div className="mb-[10px] text-[12px] font-extrabold tracking-[0.7px] text-[#94887B]">
               PARA
             </div>
-            <div className="mb-[22px] flex flex-wrap gap-[9px]" />
+            <div className="mb-[22px] flex flex-wrap gap-[9px]">
+              {kids.map((kid) => {
+                const isSelected = selectedKidIds.includes(kid.id);
+
+                return (
+                  <button
+                    key={kid.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => toggleKid(kid.id)}
+                    className={`flex cursor-pointer items-center gap-[8px] rounded-[999px] border-[1.5px] py-[6px] pr-[14px] pl-[6px] text-[14px] font-bold ${
+                      isSelected
+                        ? "border-[#3F362E] bg-[#3F362E] text-white"
+                        : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
+                    }`}
+                  >
+                    <span
+                      style={{
+                        backgroundColor: kid.avatarBg,
+                        color: kid.avatarColor,
+                      }}
+                      className="flex h-[26px] w-[26px] items-center justify-center rounded-[50%] font-['Fredoka'] text-[13px] font-semibold"
+                    >
+                      {kid.initials}
+                    </span>
+                    {kid.name.split(" ")[0]}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={clearSelection}
+                className="cursor-pointer rounded-[999px] border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-[16px] py-[6px] text-[14px] font-bold text-[#6E6359]"
+              >
+                Toda la sala
+              </button>
+            </div>
 
             <div className="mb-[10px] text-[12px] font-extrabold tracking-[0.7px] text-[#94887B]">
               TIPO
