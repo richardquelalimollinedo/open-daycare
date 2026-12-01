@@ -51,22 +51,22 @@ Constantes locales al componente: `INVITATION_CODE = "7K4P9"` y la lista de pare
 
 ## Acceptance criteria
 
-- [ ] `npm run build` compila sin errores.
-- [ ] `npx eslint app components` y `npx tsc --noEmit` pasan, con el warning preexistente `@next/next/no-page-custom-font` como única excepción.
-- [ ] En `/kids/mateo-fernandez`, «Vincular otro padre» conserva posición, tamaño y colores actuales y abre el modal al hacer clic.
-- [ ] El contenido del modal coincide con `vincular-padre.dc.html`: cabecera, banner, etiquetas, placeholders, pills, recuadro del código y CTA.
-- [ ] El subtítulo del modal es «a Mateo Fernández» y proviene de `kidProfile.name`.
-- [ ] «Mamá» aparece con el estilo activo y «Papá» / «Tutor/a» neutros; hacer clic en ellas no cambia el estado.
-- [ ] El código `7K4P9`, su `letter-spacing` y el texto «Vence en 7 días» coinciden con la referencia.
-- [ ] El modal se cierra con la X, con clic en el backdrop, con Escape y con «Enviar invitación».
-- [ ] Al cerrar, la URL sigue siendo `/kids/mateo-fernandez` y «PADRES VINCULADOS» sigue mostrando solo a Lucía y Diego.
-- [ ] Con el modal abierto el fondo no es interactuable, el backdrop es visible y el `body` no scrollea.
-- [ ] A 390x844 la tarjeta respeta 24px laterales, scrollea internamente si no entra y no genera overflow horizontal.
-- [ ] Al abrir, el foco entra al diálogo; al cerrar con Escape vuelve al disparador.
-- [ ] `/kids` y `/kids/mateo-fernandez` siguen funcionando y `/kids/sofia-mendez` sigue devolviendo 404.
-- [ ] No hay archivos de ruta nuevos ni cambios en `data.ts`, `globals.css`, `layout.tsx`, `next.config.ts`, `package.json` ni `referencias/`.
-- [ ] Los identificadores nuevos están en inglés y todo el texto visible en español.
-- [ ] Existen capturas en `.playwright-mcp/spec-04/` para 1440x900 y 390x844 con el modal abierto.
+- [x] `npm run build` compila sin errores.
+- [x] `npx eslint app components` y `npx tsc --noEmit` pasan, con el warning preexistente `@next/next/no-page-custom-font` como única excepción.
+- [x] En `/kids/mateo-fernandez`, «Vincular otro padre» conserva posición, tamaño y colores actuales y abre el modal al hacer clic.
+- [x] El contenido del modal coincide con `vincular-padre.dc.html`: cabecera, banner, etiquetas, placeholders, pills, recuadro del código y CTA.
+- [x] El subtítulo del modal es «a Mateo Fernández» y proviene de `kidProfile.name`.
+- [x] «Mamá» aparece con el estilo activo y «Papá» / «Tutor/a» neutros; hacer clic en ellas no cambia el estado.
+- [x] El código `7K4P9`, su `letter-spacing` y el texto «Vence en 7 días» coinciden con la referencia.
+- [x] El modal se cierra con la X, con clic en el backdrop, con Escape y con «Enviar invitación».
+- [x] Al cerrar, la URL sigue siendo `/kids/mateo-fernandez` y «PADRES VINCULADOS» sigue mostrando solo a Lucía y Diego.
+- [x] Con el modal abierto el fondo no es interactuable, el backdrop es visible y el `body` no scrollea.
+- [x] A 390x844 la tarjeta respeta 24px laterales, scrollea internamente si no entra y no genera overflow horizontal.
+- [x] Al abrir, el foco entra al diálogo; al cerrar con Escape vuelve al disparador.
+- [x] `/kids` y `/kids/mateo-fernandez` siguen funcionando y `/kids/sofia-mendez` sigue devolviendo 404.
+- [x] No hay archivos de ruta nuevos ni cambios en `data.ts`, `globals.css`, `layout.tsx`, `next.config.ts`, `package.json` ni `referencias/`.
+- [x] Los identificadores nuevos están en inglés y todo el texto visible en español.
+- [x] Existen capturas en `.playwright-mcp/spec-04/` para 1440x900 y 390x844 con el modal abierto.
 
 ## Decisions
 
@@ -101,3 +101,38 @@ Constantes locales al componente: `INVITATION_CODE = "7K4P9"` y la lista de pare
 - Rediseño del perfil del niño.
 
 Cada uno de esos puntos, si se implementa, va en su propia spec.
+
+## Verification report
+
+**Fecha:** 2026-11-30 · **Entorno:** Windows, Next.js 16.4.6 con build de producción (`next start`), Chromium headless vía Playwright 1.66 a 1440x900 y 390x844.
+
+### Comandos
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run build` | ✅ Compila y genera 9 páginas; `/kids/[id]` (PPR) y `/kids/mateo-fernandez` presentes; TypeScript en verde. |
+| `npx eslint app components` | ✅ 0 errores y 1 warning preexistente: `@next/next/no-page-custom-font` en `app/layout.tsx:16`. |
+| `npx tsc --noEmit` | ✅ Sin errores. |
+| `git diff 5586383..HEAD` | ✅ Solo `app/kids/[id]/link-parent-modal.tsx`, `app/kids/[id]/page.tsx` y este spec; sin rutas nuevas ni cambios en `data.ts`, `globals.css`, `layout.tsx`, `next.config.ts`, `package.json` ni `referencias/`. |
+
+### Evidencia funcional (Playwright)
+
+- **Disparador:** comparación A/B contra el `<a class="flex items-center gap-[12px] pt-[8px]">` original: mismas métricas (262x48 dentro de la tarjeta de 300px, icono 40x40, `gap` 12px, `padding-top` 8px, borde 0, fondo transparente, `cursor: pointer`, texto 14.5px/800 `#C5503A`). Solo cambia a `<button type="button">` con resets de estilos UA.
+- **Apertura:** `dialog.open === true`, `dialog.matches(':modal')` y foco en «Cerrar» dentro del diálogo. Fondo no interactuable: `document.elementFromPoint(200, 500)` devuelve `DIALOG`; la rueda sobre el backdrop no mueve `window.scrollY` ni `main.scrollTop`.
+- **Scroll lock:** `body` con `overflow: hidden` mientras está abierto; se restaura a los 1–2 ms de cerrar por Escape, X o CTA (el `body` queda sin `style`) y se vuelve a bloquear al reabrir.
+- **Cierres:** X (`aria-label` «Cerrar»), clic en el backdrop (sobre «Volver a Niños»), Escape y «Enviar invitación» cierran el diálogo sin navegar; la URL sigue en `/kids/mateo-fernandez`. Tras Escape el foco vuelve al disparador.
+- **Foco atrapado:** el tabulador recorre «Cerrar» → inputs → «Mamá» → «Papá» → «Tutor/a» → «Enviar invitación» y vuelve a empezar; nunca alcanza enlaces del fondo.
+- **Contenido:** título «Vincular padre», subtítulo «a Mateo Fernández» (desde `kidProfile.name`), banner, etiquetas, `placeholder` `Ej. Diego Fernández` / `correo@ejemplo.com`, pills con «Mamá» activa (`#CCD8F4` / `#9FB8EC` / `#4E72C8`), código `7K4P9` (Fredoka 34px, `letter-spacing: 7px`, `#8A7234`) y «Vence en 7 días». Hacer clic en «Papá» no altera estilos ni estado. Inputs vacíos, sin `required`.
+- **Estilos vs. referencia:** las 70 comprobaciones de `getComputedStyle` sobre cabecera, banner, labels, inputs, pills, recuadro y CTA coinciden: cabecera 20px 26px con borde `#ECE0D0`, banner `#E3ECFB`/radio 14px/13px 16px, labels 12px/800/0.7px `#94887B`, inputs radio 14px/borde `#EADFD0`/placeholder `#B6A99B`, pills radio 999px/padding 11px, recuadro `#FBF1D6` con borde dashed `#E6D08A`, tarjeta `max-width` 480px `#FBF4EC` radio 24px y sombra `0 20px 50px -24px rgba(63,54,46,.35)`. El CTA conserva `padding: 14px`, radio 14px, gradiente `#F4977E → #EE8164`, 15.5px/800 y su sombra. Backdrop `rgba(63, 54, 46, 0.45)`. (Chromium a DPR 1 reporta `1.5px` como `1px` en `getComputedStyle`; se confirmó con un nodo de prueba con `border: 1.5px`.)
+- **Datos intactos:** «PADRES VINCULADOS» sigue con Lucía Fernández (ACTIVA) y Diego Fernández (PENDIENTE); no se agrega nadie. Rutas: `/kids` 200, `/kids/mateo-fernandez` 200, `/kids/sofia-mendez` 404.
+- **Móvil 390x844:** diálogo y tarjeta de 342px con 24px a cada lado (`x=24`, `right=24`) y `max-height: 764px`; `scrollWidth === clientWidth === 390` (sin overflow horizontal). A 390x600 el contenido excede la tarjeta (`scrollHeight 695` > `clientHeight 518`), `overflow-y: auto` y `scrollTop` llega a 120 → scroll interno correcto.
+- **Alcance:** identificadores nuevos en inglés (`kidName`, `isOpen`, `openModal`, `closeModal`, `INVITATION_CODE`, `RELATIONSHIPS`, `handleDialogClick`) y texto visible en español. `link-parent-modal.tsx` es un componente cliente, no una ruta.
+
+### Capturas
+
+- `.playwright-mcp/spec-04/desktop-1440x900-closed.png`
+- `.playwright-mcp/spec-04/desktop-1440x900-open.png`
+- `.playwright-mcp/spec-04/mobile-390x844-closed.png`
+- `.playwright-mcp/spec-04/mobile-390x844-open.png`
+
+Sin correcciones de código: los criterios se cumplían con la implementación actual (`app/kids/[id]/link-parent-modal.tsx` y el disparador en `app/kids/[id]/page.tsx`).
