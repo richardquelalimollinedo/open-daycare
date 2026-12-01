@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NewPostModalProvider } from "@/components/new-post-modal";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +19,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <NewPostModalProvider>{children}</NewPostModalProvider>
+      </body>
     </html>
   );
 }
