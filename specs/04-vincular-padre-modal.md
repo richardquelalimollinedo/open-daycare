@@ -1,6 +1,6 @@
 # SPEC 04 — Modal «Vincular padre» en el perfil del niño
 
-> **Status:** Draft
+> **Status:** Aprobado
 > **Depends on:** SPEC 02
 > **Date:** 2026-11-30
 > **Objective:** Abrir `vincular-padre.dc.html` como modal superpuesto al hacer clic en «Vincular otro padre» de `/kids/mateo-fernandez`, sin crear rutas nuevas ni mutar datos.
