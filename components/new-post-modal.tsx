@@ -189,6 +189,7 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
               })}
               <button
                 type="button"
+                aria-pressed={false}
                 onClick={clearSelection}
                 className="cursor-pointer rounded-[999px] border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-[16px] py-[6px] text-[14px] font-bold text-[#6E6359]"
               >
@@ -246,7 +247,7 @@ export function NewPostModalProvider({ children }: NewPostModalProviderProps) {
                   <path d="m21 15-3.6-3.6a2 2 0 0 0-2.8 0L6 21" />
                 </svg>
               </div>
-              <div className="flex h-[96px] w-[96px] cursor-pointer flex-col items-center justify-center gap-[6px] rounded-[14px] border-[1.5px] border-dashed border-[#DBCDBA] bg-[#F4ECE1] text-[#B0A290]">
+              <div className="flex h-[96px] w-[96px] flex-col items-center justify-center gap-[6px] rounded-[14px] border-[1.5px] border-dashed border-[#DBCDBA] bg-[#F4ECE1] text-[#B0A290]">
                 <svg
                   width="22"
                   height="22"

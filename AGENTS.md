@@ -35,12 +35,25 @@ Before the final response, run one reporting pass. If candidates remain, from th
 - Single App Router app: `app/layout.tsx` and `app/page.tsx` are the only routes; files in `public/` are served from `/`. The `@/*` alias resolves to the repo root, not `src/`.
 - Tailwind v4 is imported in `app/globals.css` and compiled by the `@tailwindcss/turbopack` loader declared in `next.config.ts`; there is no PostCSS config to edit.
 - `next.config.ts` enables `cacheComponents` + `partialPrefetching`: data is dynamic by default (PPR shell, `use cache`/`cacheTag`), and route `runtime` segment config is unsupported. Use the version-pinned guides in `node_modules/next/dist/docs/` before changing caching, prefetching, or config.
-- Skills in `.agents/skills/` (pinned by `skills-lock.json`): use `/spec` to design a large feature into `specs/NN-slug.md`; `/spec-impl` only runs on a spec the user marks Approved and creates branch `spec-NN-slug`.
+- Skills in `.agents/skills/` (pinned by `skills-lock.json`): use `/spec` to design a large feature into `specs/NN-slug.md`; `/spec-impl` only runs on a spec the user marks Approved and creates branch `spec-NN-slug`. Also installed from `supabase/agent-skills`: `supabase` and `supabase-postgres-best-practices` (see `## Supabase`).
 
 ## MCP's
 
 - Playwright screenshots y cualquier cosa relacionada a Playwright tiene que estar en la carpeta `.playwright-mcp/` (gitignored). El server se registra en `opencode.json` (`npx -y @playwright/mcp@latest`); es para revisión visual, no un suite de tests.
 - Context7 se usa para documentación actualizada de frameworks; para Next.js en este repo prefiera la documentación fijada en `node_modules/next/dist/docs/` (16.4.6).
+- Supabase MCP remoto (`https://mcp.supabase.com/mcp`) está registrado **globalmente** en `~/.config/opencode/opencode.jsonc`, no en el `opencode.json` del repo. Apunta al proyecto `fjyejqwgcysxurbvxvsc` con `read_only=true`; ver `## Supabase`.
+
+## Supabase
+
+- Proyecto: `fjyejqwgcysxurbvxvsc` → `https://fjyejqwgcysxurbvxvsc.supabase.co`. El cliente aún no está instalado (`@supabase/supabase-js` y `@supabase/ssr` no figuran en `package.json`); si se agrega, fijar la versión y commitear el lockfile.
+- El MCP trabaja en **solo lectura** (`read_only=true`): sirve para inspeccionar tablas, migraciones, extensiones, logs, branches, Edge Functions e issues/advisors, y para generar tipos TypeScript. No aplica DDL/DML; los cambios de esquema van por CLI (`npx supabase ...`) o por el dashboard.
+- Autenticación del MCP vía OAuth; no guardar tokens/PATs en el repo. `.env*` está gitignored y `.env` define `SUPBASE_DB_PASSWORD` (nombre con typo: el CLI espera `SUPABASE_DB_PASSWORD`).
+- El CLI de Supabase no está instalado globalmente (`supabase --version` falla); usar `npx supabase` o instalarlo antes de comandos de base de datos.
+
+### Skills de Supabase
+
+- `.agents/skills/supabase/` — cargar para **cualquier** tarea de Supabase: Database, Auth, RLS, Storage, Edge Functions, Realtime, CLI/MCP, SSR con `@supabase/ssr`, debugging y logs. Exige verificar contra changelog/docs actuales y validar cada cambio con una query real.
+- `.agents/skills/supabase-postgres-best-practices/` — cargar **antes** de escribir o modificar SQL, esquemas, migraciones, RLS, índices, triggers, funciones, colas/cron o búsqueda vectorial. Reglas priorizadas en `references/` con prefijos `query-`, `conn-`, `security-`, `schema-`, `lock-`, `data-`, `monitor-` y `advanced-`.
 
 ## Spec Driven Development - Skills
 - /spec usaremos esta habilidad para crear las especificaciones
