@@ -1,6 +1,6 @@
 # SPEC 07 — Tabla `users`, enums de usuario y seed de staff
 
-> **Status:** aprobado
+> **Status:** implementado
 > **Depends on:** SPEC 06
 > **Date:** 2026-12-13
 > **Objective:** Crear los enums `user_role` / `user_status` y la tabla `public.users` (un usuario pertenece a una guardería y una guardería agrupa muchos usuarios) con su trigger de alta desde `auth.users`, aplicarlos al remoto `fjyejqwgcysxurbvxvsc` y sembrar un staff de prueba verificable por SQL.
@@ -99,24 +99,24 @@ Esta spec no modifica `public.daycares` ni `public.set_updated_at()`; solo los r
 
 ## Acceptance criteria
 
-- [ ] Existe exactamente una migración nueva `supabase/migrations/*_create_users.sql`; `supabase/migrations/` no gana otros archivos.
-- [ ] Los enums `public.user_role` y `public.user_status` existen con los valores `staff`, `parent`, `admin` y `pending`, `active` respectivamente.
-- [ ] `public.users` existe con las 10 columnas del modelo, con los tipos, nullability y defaults indicados.
-- [ ] `public.users.id` es PK con FK a `auth.users(id) ON DELETE CASCADE`; `public.users.daycare_id` es FK nullable a `public.daycares(id)`.
-- [ ] Existe el índice `users_daycare_id_idx` sobre `public.users(daycare_id)`.
-- [ ] Existe el trigger `set_users_updated_at` (`BEFORE UPDATE`) y actualizar un perfil cambia `updated_at`.
-- [ ] RLS está habilitado en `public.users` y `pg_policies` devuelve 0 policies para esa tabla.
-- [ ] `public.handle_new_user()` es `security definer`, tiene `search_path` vacío y está asociada al trigger `on_auth_user_created` (`AFTER INSERT ON auth.users`).
-- [ ] Un `insert into auth.users` con `raw_user_meta_data` incompleto lanza excepción y no deja filas (probado en transacción revertida).
-- [ ] Un `insert into auth.users` con `role` fuera del enum lanza excepción y no deja filas.
-- [ ] Existe `auth.users` con `email = 'richardquelali@gmail.com'`, `email_confirmed_at` no nulo y password verificable con `extensions.crypt('123456789', encrypted_password)`.
-- [ ] Existe `auth.identities` con `provider = 'email'` y `provider_id = 'richardquelali@gmail.com'` para ese usuario.
-- [ ] Existe `public.users` con el mismo `id`, `daycare_id = '00000000-0000-0000-0000-000000000001'`, `role = 'staff'`, `status = 'active'` y `full_name = 'Richard Quelali'`.
-- [ ] Ejecutar el seed por segunda vez no duplica filas en `auth.users`, `auth.identities` ni `public.users`.
-- [ ] La migración figura aplicada en `supabase_migrations.schema_migrations` del remoto.
-- [ ] `npm run build` y `npx tsc --noEmit` pasan sin errores.
-- [ ] No se modifican `app/`, `components/`, `referencias/`, `package.json`, `next.config.ts` ni archivos `.env*`.
-- [ ] No se agregaron dependencias npm ni se creó cliente Supabase en la app.
+- [x] Existe exactamente una migración nueva `supabase/migrations/*_create_users.sql`; `supabase/migrations/` no gana otros archivos.
+- [x] Los enums `public.user_role` y `public.user_status` existen con los valores `staff`, `parent`, `admin` y `pending`, `active` respectivamente.
+- [x] `public.users` existe con las 10 columnas del modelo, con los tipos, nullability y defaults indicados.
+- [x] `public.users.id` es PK con FK a `auth.users(id) ON DELETE CASCADE`; `public.users.daycare_id` es FK nullable a `public.daycares(id)`.
+- [x] Existe el índice `users_daycare_id_idx` sobre `public.users(daycare_id)`.
+- [x] Existe el trigger `set_users_updated_at` (`BEFORE UPDATE`) y actualizar un perfil cambia `updated_at`.
+- [x] RLS está habilitado en `public.users` y `pg_policies` devuelve 0 policies para esa tabla.
+- [x] `public.handle_new_user()` es `security definer`, tiene `search_path` vacío y está asociada al trigger `on_auth_user_created` (`AFTER INSERT ON auth.users`).
+- [x] Un `insert into auth.users` con `raw_user_meta_data` incompleto lanza excepción y no deja filas (probado en transacción revertida).
+- [x] Un `insert into auth.users` con `role` fuera del enum lanza excepción y no deja filas.
+- [x] Existe `auth.users` con `email = 'richardquelali@gmail.com'`, `email_confirmed_at` no nulo y password verificable con `extensions.crypt('123456789', encrypted_password)`.
+- [x] Existe `auth.identities` con `provider = 'email'` y `provider_id = 'richardquelali@gmail.com'` para ese usuario.
+- [x] Existe `public.users` con el mismo `id`, `daycare_id = '00000000-0000-0000-0000-000000000001'`, `role = 'staff'`, `status = 'active'` y `full_name = 'Richard Quelali'`.
+- [x] Ejecutar el seed por segunda vez no duplica filas en `auth.users`, `auth.identities` ni `public.users`.
+- [x] La migración figura aplicada en `supabase_migrations.schema_migrations` del remoto.
+- [x] `npm run build` y `npx tsc --noEmit` pasan sin errores.
+- [x] No se modifican `app/`, `components/`, `referencias/`, `package.json`, `next.config.ts` ni archivos `.env*`.
+- [x] No se agregaron dependencias npm ni se creó cliente Supabase en la app.
 
 ## Decisions
 
@@ -161,3 +161,52 @@ Esta spec no modifica `public.daycares` ni `public.set_updated_at()`; solo los r
 - Dependencias npm nuevas, cambios en `app/`, `components/`, `referencias/` o `.env*`.
 
 Cada uno de esos puntos, si se implementa, va en su propia spec.
+
+## Verification report
+
+Verificado el 2026-12-13 contra el remoto `fjyejqwgcysxurbvxvsc` (Supabase MCP, rol `postgres`) y el árbol local.
+
+**Migración y archivos**
+
+- `supabase/migrations/` contiene solo `20261213154323_create_daycares.sql` (SPEC 06) y `20261213172427_create_users.sql` (144 líneas). Commit `50ead7f` toca `AGENTS.md`, `opencode.json`, `specs/database/*` y la migración; no toca `app/`, `components/`, `referencias/`, `package.json`, `next.config.ts` ni `.env*`. `git status` limpio.
+- `package.json` no menciona `supabase`: no se agregaron dependencias ni cliente.
+
+**Enums**
+
+- `public.user_role` → `staff,parent,admin` (`pg_type` + `pg_enum`, orden `enumsortorder`).
+- `public.user_status` → `pending,active`.
+
+**Tabla y constraints**
+
+- 10 columnas en `information_schema.columns`: `id uuid NOT NULL`; `daycare_id uuid NULL`; `role user_role NOT NULL`; `status user_status NOT NULL DEFAULT 'active'::user_status`; `full_name text NOT NULL`; `avatar_url text NULL`; `notify_on_post bool NOT NULL DEFAULT true`; `daily_summary_enabled bool NOT NULL DEFAULT true`; `created_at timestamptz NOT NULL DEFAULT now()`; `updated_at timestamptz NOT NULL DEFAULT now()`.
+- `users_pkey`: `PRIMARY KEY (id)`.
+- `users_id_fkey`: `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE`.
+- `users_daycare_id_fkey`: `FOREIGN KEY (daycare_id) REFERENCES daycares(id)` (columna nullable, sin `ON DELETE`).
+- Índice: `CREATE INDEX users_daycare_id_idx ON public.users USING btree (daycare_id)`.
+
+**Triggers, función y RLS**
+
+- `set_users_updated_at`: `BEFORE UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION set_updated_at()`, habilitado (`tgenabled = O`).
+- `on_auth_user_created`: `AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user()`, habilitado.
+- `public.handle_new_user()`: `prosecdef = true`, `proconfig = ["search_path=\"\""]`, `lanname = plpgsql`.
+- `public.users.relrowsecurity = true` y `pg_policies` devuelve `0` filas.
+
+**Comportamiento probado**
+
+- Prueba de `updated_at`: se insertó un usuario de prueba con metadata válida (`role = parent`); el trigger creó el perfil (`status = active`, `daycare_id = 0000…0001`). Un `update` de `full_name` movió `updated_at` de `17:42:08.056877+00` a `17:42:16.403514+00` (`updated_at > created_at = true`). El usuario de prueba se borró y el `ON DELETE CASCADE` eliminó el perfil; conteos finales 1/1/1.
+- Metadata incompleta: `insert into auth.users` con `raw_user_meta_data = '{}'` abortó con `ERROR 22023: auth user 00000000-…-aa is missing required metadata (daycare_id, role, full_name)` (PL/pgSQL `handle_new_user()` línea 12). Sin filas residuales (`count = 0`).
+- Rol inválido: `raw_user_meta_data -> role = 'owner'` abortó con `ERROR 22023: auth user 00000000-…-ab has an invalid role: owner` (línea 17). Sin filas residuales.
+- Seed: `auth.users` tiene `richardquelali@gmail.com` con `email_confirmed_at` no nulo, `extensions.crypt('123456789', encrypted_password) = encrypted_password` → `true`, y `raw_user_meta_data = {"role":"staff","full_name":"Richard Quelali","daycare_id":"00000000-0000-0000-0000-000000000001"}`. `auth.identities` tiene `provider = email`, `provider_id = richardquelali@gmail.com`, `id = 0000…f2`, `user_id = 0000…f1`.
+- Perfil: `public.users` `id = 0000…f1`, `daycare_id = 00000000-0000-0000-0000-000000000001`, `role = staff`, `status = active`, `full_name = 'Richard Quelali'`, `avatar_url = null`, `notify_on_post = true`, `daily_summary_enabled = true`, `created_at = updated_at = 2026-12-13 17:27:11.113349+00`.
+- Idempotencia: se re-ejecutaron los tres bloques del seed (guard por email, `auth.identities` con `on conflict (provider_id, provider)`, `public.users` con `on conflict (id)`); los tres devolvieron 0 filas y los conteos no cambiaron (`auth.users` 2 y `public.users` 2 incluyendo el usuario de prueba; 1/1/1 tras borrarlo).
+- `supabase_migrations.schema_migrations`: `20261213154323 create_daycares`, `20261213172427 create_users`.
+
+**Build**
+
+- `npm run build` → `✓ Compiled successfully` y `Finished TypeScript`, 6 rutas generadas sin errores.
+- `npx tsc --noEmit` → sin salida (exit 0).
+
+**Notas**
+
+- La base remota solo contiene la fila de staff; los usuarios de prueba usados para validar triggers y cascada fueron eliminados.
+- El spec no fija un número de CLI de Supabase; en este entorno `npx supabase --version` reporta `3.6.0` (riesgo del seed directo en `auth.*` sigue documentado).
