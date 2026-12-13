@@ -35,7 +35,7 @@ Before the final response, run one reporting pass. If candidates remain, from th
 - Single App Router app: `app/layout.tsx` and `app/page.tsx` are the only routes; files in `public/` are served from `/`. The `@/*` alias resolves to the repo root, not `src/`.
 - Tailwind v4 is imported in `app/globals.css` and compiled by the `@tailwindcss/turbopack` loader declared in `next.config.ts`; there is no PostCSS config to edit.
 - `next.config.ts` enables `cacheComponents` + `partialPrefetching`: data is dynamic by default (PPR shell, `use cache`/`cacheTag`), and route `runtime` segment config is unsupported. Use the version-pinned guides in `node_modules/next/dist/docs/` before changing caching, prefetching, or config.
-- Skills in `.agents/skills/` (pinned by `skills-lock.json`): use `/spec` to design a large feature into `specs/NN-slug.md`; `/spec-impl` only runs on a spec the user marks Approved and creates branch `spec-NN-slug`. Also installed from `supabase/agent-skills`: `supabase` and `supabase-postgres-best-practices` (see `## Supabase`).
+- Skills in `.agents/skills/` (pinned by `skills-lock.json`): use `/spec` to design a large feature into `specs/NN-slug.md` (database specs go in `specs/database/NN-slug.md`); `/spec-impl` only runs on a spec the user marks Approved and creates branch `spec-NN-slug`. Also installed from `supabase/agent-skills`: `supabase` and `supabase-postgres-best-practices` (see `## Supabase`).
 
 ## MCP's
 
@@ -59,10 +59,12 @@ Before the final response, run one reporting pass. If candidates remain, from th
 - /spec usaremos esta habilidad para crear las especificaciones
 - /spec-impl Usaremos esta skill para hacer las implementaciones
 - Flujo completo: `/spec` → el humano marca el spec como `Approved` → `/spec-impl` → `@spec-verifier`
+- **Specs de base de datos → `specs/database/`**: cualquier spec que trate de esquema, tablas, columnas, tipos, índices, RLS, triggers, funciones, migraciones, seeds o políticas de la base de datos se escribe en `specs/database/NN-slug.md` (ej. `specs/database/06-daycares-table.md`), nunca en la raíz de `specs/`.
+- La numeración `NN` es **continua entre todas las specs** del repo: se toma el número más alto de `specs/*.md` **y** `specs/database/*.md` y se suma uno, sin reiniciar por carpeta. Los specs de UI/app siguen en `specs/NN-slug.md`.
 
 ## Spec Verification - Agent
 - `spec-verifier` vive en `.opencode/agents/spec-verifier.md` (`mode: all`, `steps: 100`). Verifica cada criterio de aceptación con evidencia real (build, lint, typecheck, Context7 y Playwright), corrige el código dentro del alcance del spec y actualiza los checks y el bloque `## Verification report` del spec.
-- Se invoca con `@spec-verifier` en el prompt (o seleccionándolo como agente) indicando el spec por ruta (`specs/01-feed-home.md`), número (`01`) o slug (`feed-home`). Sin argumento, lista `specs/` y pregunta cuál verificar.
+- Se invoca con `@spec-verifier` en el prompt (o seleccionándolo como agente) indicando el spec por ruta (`specs/01-feed-home.md`, `specs/database/06-daycares-table.md`), número (`01`) o slug (`feed-home`). Sin argumento, lista `specs/` y `specs/database/` y pregunta cuál verificar.
 - No cambia `**Status:**`, no hace commit/push y no toca `referencias/`, `node_modules/`, `.git/`, `.next/`, `.env*` ni dependencias. Las capturas van en `.playwright-mcp/spec-NN/`.
 
 ## Reglas de codigo
