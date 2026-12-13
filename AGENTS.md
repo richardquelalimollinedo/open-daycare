@@ -31,8 +31,8 @@ Before the final response, run one reporting pass. If candidates remain, from th
 ## Repo notes
 
 - npm (`package-lock.json`) is the checked-in package manager. Scripts: `npm run dev`, `npm run build`, `npm run lint`. No test/typecheck script and no CI workflow; `npm run build` already runs TypeScript and is green.
-- `referencias/` holds committed design-reference HTML/screenshots, not app code. `npm run lint` fails at baseline on `referencias/pantallas/support.js` (2 ESLint errors); don't "fix" it as part of app work — use `npx eslint app` for app-only linting. `npx tsc --noEmit` passes.
-- Single App Router app: `app/layout.tsx` and `app/page.tsx` are the only routes; files in `public/` are served from `/`. The `@/*` alias resolves to the repo root, not `src/`.
+- `referencias/` holds committed design-reference HTML/screenshots, not app code. `npm run lint` fails at baseline on `referencias/pantallas/support.js` (2 ESLint errors); don't "fix" it as part of app work — use `npx eslint app components utils proxy.ts` for app-only linting. `npx tsc --noEmit` passes.
+- Single App Router app: rutas actuales `/`, `/kids`, `/kids/[id]`, `/auth/login` y `/auth/activar-cuenta`; los archivos de `public/` se sirven desde `/`. El alias `@/*` resuelve a la raíz del repo, no a `src/`.
 - Tailwind v4 is imported in `app/globals.css` and compiled by the `@tailwindcss/turbopack` loader declared in `next.config.ts`; there is no PostCSS config to edit.
 - `next.config.ts` enables `cacheComponents` + `partialPrefetching`: data is dynamic by default (PPR shell, `use cache`/`cacheTag`), and route `runtime` segment config is unsupported. Use the version-pinned guides in `node_modules/next/dist/docs/` before changing caching, prefetching, or config.
 - Skills in `.agents/skills/` (pinned by `skills-lock.json`): use `/spec` to design a large feature into `specs/NN-slug.md` (database specs go in `specs/database/NN-slug.md`); `/spec-impl` only runs on a spec the user marks Approved and creates branch `spec-NN-slug`. Also installed from `supabase/agent-skills`: `supabase` and `supabase-postgres-best-practices` (see `## Supabase`).
@@ -45,10 +45,26 @@ Before the final response, run one reporting pass. If candidates remain, from th
 
 ## Supabase
 
-- Proyecto: `fjyejqwgcysxurbvxvsc` → `https://fjyejqwgcysxurbvxvsc.supabase.co`. El cliente aún no está instalado (`@supabase/supabase-js` y `@supabase/ssr` no figuran en `package.json`); si se agrega, fijar la versión y commitear el lockfile.
+- Proyecto: `fjyejqwgcysxurbvxvsc` → `https://fjyejqwgcysxurbvxvsc.supabase.co`. La app interactúa con la base de datos **solo** mediante los paquetes oficiales de Supabase para Next.js: `@supabase/supabase-js` 2.120.0 y `@supabase/ssr` 0.12.7, fijados sin `^` en `package.json` (commitear siempre el lockfile). No agregar otro ORM/cliente ni usar `fetch` directo a la Data API.
 - El MCP trabaja en **solo lectura** (`read_only=true`): sirve para inspeccionar tablas, migraciones, extensiones, logs, branches, Edge Functions e issues/advisors, y para generar tipos TypeScript. No aplica DDL/DML; los cambios de esquema van por CLI (`npx supabase ...`) o por el dashboard.
 - Autenticación del MCP vía OAuth; no guardar tokens/PATs en el repo. `.env*` está gitignored y `.env` define `SUPBASE_DB_PASSWORD` (nombre con typo: el CLI espera `SUPABASE_DB_PASSWORD`).
 - El CLI de Supabase no está instalado globalmente (`supabase --version` falla); usar `npx supabase` o instalarlo antes de comandos de base de datos.
+
+### Cliente Supabase en la app
+
+- Variables en `.env.local` (gitignored): `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (formato `sb_publishable_…`). La publishable key es pública por diseño; **nunca** exponer `service_role` ni `sb_secret_…`, porque todo `NEXT_PUBLIC_*` llega al navegador.
+- Helpers en `utils/supabase/`, importados con `@/utils/supabase/...`:
+  - `client.ts` → `createClient()` con `createBrowserClient`, solo para Client Components.
+  - `server.ts` → `createClient()` **async** (espera `cookies()`), para Server Components, Server Actions y Route Handlers.
+  - `proxy.ts` → `updateSession(request)`, invocado desde el `proxy.ts` de la raíz.
+- Uso típico en servidor: `const supabase = await createClient()` y luego `await supabase.from("daycares").select("id, name")`.
+- Crear un cliente nuevo por request en el servidor; no guardarlo en módulos globales (`createBrowserClient` ya es singleton).
+- Sesión: el proxy llama `supabase.auth.getClaims()` y copia cookies + cabeceras de caché (`Cache-Control`, `Expires`, `Pragma`) a la respuesta. Si se devuelve otra respuesta (p. ej. el rewrite 404 de `/kids`), copiar cookies y cabeceras. Autorizar siempre con `getClaims()`; **nunca** `getSession()` en servidor.
+- Next 16 no usa `middleware.ts`: la lógica vive en `proxy.ts` (raíz) y su `matcher` excluye `_next/static`, `_next/image`, favicon e imágenes.
+- Los Server Components no pueden escribir cookies: el `setAll` de `server.ts` va en `try/catch` y el proxy persiste la sesión en cada request.
+- RLS manda: el cliente publishable la respeta. Toda tabla de `public` necesita RLS + policies en su spec de base de datos; sin policies la consulta devuelve 0 filas (no error).
+- Tipos: todavía no existe `database.types.ts`; cuando se genere, tipar los helpers con `Database` y reexportarlo, sin escribir tipos de tablas a mano.
+- Referencias: guía Supabase [Creating a Supabase client for SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client) y el paquete instalado en `node_modules/@supabase/ssr`; para el resto de Next.js, primero `node_modules/next/dist/docs/`.
 
 ### Skills de Supabase
 
