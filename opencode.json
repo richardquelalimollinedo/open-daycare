@@ -7,5 +7,11 @@
         "command": ["npx", "-y", "@playwright/mcp@latest"]
       }
     }
+  },
+    "references": {
+    "docs": {
+      "path": "../07-DB-schema",
+      "description": "Referencia a esquemas columnas de la base de datos"
+    }
   }
 }
