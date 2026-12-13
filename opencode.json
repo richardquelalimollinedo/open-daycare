@@ -9,7 +9,7 @@
     }
   },
     "references": {
-    "docs": {
+    "db-schema": {
       "path": "../07-DB-schema",
       "description": "Referencia a esquemas columnas de la base de datos"
     }
